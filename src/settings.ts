@@ -1,7 +1,8 @@
-import { PluginSettingTab, type App, type Notice, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems, redrawKeepFocus } from './license/github-obsidian';
+import { PluginSettingTab, type App, type Notice, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorUrl } from './license/index';
+import { sponsorsSettingItems, redrawKeepFocus, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import type TagPropertiesPlugin from './main';
-import { PRO_CORE, PRO_SEVERAL, PRO_UI, proNotice } from './pro';
+import { PRO_CORE, PRO_SEVERAL, PRO_UI, SPONSORS, proNotice } from './pro';
 import { activeProperties } from './tags';
 import { helloSettingItems } from './hello/settings';
 
@@ -22,9 +23,9 @@ export class TagPropertiesSettingTab extends PluginSettingTab {
 			{ name: 'Tag properties', desc: 'Comma-separated list property names. Free uses the first name. Pro uses all names. The core tags property is separate.', control: { type: 'text', key: 'properties', defaultValue: 'topics' } },
 			{ name: 'Include core tags', desc: 'Pro combines core and custom tags in this plugin’s view. The core tag pane is unchanged.', control: { type: 'toggle', key: 'includeCore', defaultValue: false } },
 			...(!this.host.isPro() ? [{ name: 'Pro offer', render: (setting) => {
-				setting.descEl.createEl('a', { text: '$15 one time or $5 a month', href: 'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=tag-properties' });
+				setting.descEl.createEl('a', { text: '$15 one time or $5 a month', href: sponsorUrl({ ...SPONSORS, source: 'tag-properties' }) });
 			} } satisfies SettingDefinitionItem] : []),
-			...(this.host.pro ? sponsorsSettingItems(this.host.pro, PRO_UI) : []),
+			{ name: 'Pro catalog value', visible: () => !this.host.pro || proNoticeKind(this.host.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'tag-properties', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.host.pro ? sponsorsSettingItems(this.host.pro, PRO_UI) : []),
 		];
 	}
 	/** The last Pro notice of this tab. A second notice does not show while it is open. */
