@@ -4,7 +4,7 @@ Tag Properties turns the values of a custom list property into clickable tags in
 
 <img src="https://raw.githubusercontent.com/theluckystrike/tag-properties/HEAD/docs/tag-view.png" alt="Custom topic tags with note counts and matching note links" width="720">
 
-The free tier covers one custom list property, including every tag, note count, child-tag option and Bases filter. Pro adds multiple properties and a combined view of custom and core tags. Pro costs [$15 one time](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=tag-properties) or [$5 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=tag-properties).
+The free tier covers one custom list property, including every tag, note count, child-tag option and Bases filter. Pro adds multiple properties and a combined view of custom and core tags. Pro costs [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=tag-properties) or [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=tag-properties).
 
 ## Features
 
