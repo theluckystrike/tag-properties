@@ -26,7 +26,24 @@ export class TagPropertiesSettingTab extends PluginSettingTab {
 			...(!this.host.isPro() ? [{ name: 'Pro offer', render: (setting) => {
 				setting.descEl.createEl('a', { text: '$29 once or $9 a month', href: sponsorUrl({ ...SPONSORS, source: 'tag-properties' }) });
 			} } satisfies SettingDefinitionItem] : []),
-			{ name: 'Pro catalog value', visible: () => !this.host.pro || proNoticeKind(this.host.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'tag-properties', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.host.pro ? sponsorsSettingItems(this.host.pro, PRO_UI) : []),
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.host.pro || proNoticeKind(this.host.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'tag-properties',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'Browse multiple custom list properties together in one tag view',
+							'Combine built-in core tags and body hashtags with custom properties',
+							'Keep distinct note counts and Bases filters across every configured property',
+						],
+					});
+				},
+			},
+			...(this.host.pro ? sponsorsSettingItems(this.host.pro, PRO_UI) : []),
 		];
 	}
 	/** The last Pro notice of this tab. A second notice does not show while it is open. */
