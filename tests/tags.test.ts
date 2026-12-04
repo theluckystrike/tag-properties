@@ -37,6 +37,20 @@ describe('property selection and indexing', () => {
 	it('matches children without matching similar prefixes', () => expect(matchingPaths([{ tag: 'work/review', paths: ['C.md'], properties: ['topics'] }, { tag: 'workshop', paths: ['D.md'], properties: ['topics'] }], 'work', true)).toEqual(['C.md']));
 	it('reflects edits and deletions on a fresh index', () => expect(buildIndex(notes.slice(1), ['topics']).find((r) => r.tag === 'work')?.paths).toEqual(['B.md']));
 	it('handles an empty vault', () => expect(buildIndex([], ['topics'])).toEqual([]));
+	it('handles CRLF and UTF-8 BOM in property names and tag values', () => {
+		expect(propertyNames('\uFEFFtopics\r\ncompany\r\n')).toEqual(['topics', 'company']);
+		expect(normalizeTag('\uFEFF#Research\r\n')).toBe('research');
+	});
+	it('guards against null or malformed frontmatter and coreTags', () => {
+		expect(noteTags({ path: 'bad.md', frontmatter: null as never, coreTags: 'invalid' as never }, ['topics'], true).size).toBe(0);
+		expect(buildIndex([null as never, { path: 'a.md', frontmatter: undefined as never }], ['topics'])).toEqual([]);
+	});
+	it('normalizes selected tag in matchingPaths and ignores invalid selection', () => {
+		const rows = buildIndex(notes, ['topics']);
+		expect(matchingPaths(rows, ' #WORK ')).toEqual(['A.md', 'B.md']);
+		expect(matchingPaths(rows, '')).toEqual([]);
+		expect(matchingPaths(rows, '   ', true)).toEqual([]);
+	});
 });
 describe('native Bases expressions', () => {
 	it('guards list and string types and folds case', () => {
@@ -52,4 +66,9 @@ describe('native Bases expressions', () => {
 	it('uses exact core tag comparison too', () => expect(basesFilter(['topics'], 'work', false, true)).toContain('file.tags.filter'));
 	it('returns false for invalid tag input', () => expect(basesFilter(['topics'], 'a b')).toBe('false'));
 	it('returns false for no properties', () => expect(basesFilter([], 'work')).toBe('false'));
+	it('skips empty and duplicate property names', () => {
+		const expression = basesFilter(['', '  ', 'topics', 'topics'], 'work');
+		expect(expression.split(' || ').length).toBe(1);
+		expect(expression).toContain('note["topics"]');
+	});
 });

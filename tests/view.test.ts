@@ -77,4 +77,13 @@ describe('clickable tag view', () => {
 		view.render();
 		expect(root.textContent).toContain('No matching tags');
 	});
+	it('trims whitespace around hash-prefixed search queries and empties on close', async () => {
+		const { view, root } = setup();
+		const input = root.querySelector('input[type=search]') as HTMLInputElement;
+		input.value = '  #INTERVIEWS  ';
+		input.dispatchEvent(new Event('input'));
+		expect(root.textContent).toContain('#research/interviews');
+		await view.onClose();
+		expect(root.childElementCount).toBe(0);
+	});
 });

@@ -4,7 +4,7 @@ Tag Properties turns the values of a custom list property into clickable tags in
 
 <img src="https://raw.githubusercontent.com/theluckystrike/tag-properties/HEAD/docs/tag-view.png" alt="Custom topic tags with note counts and matching note links" width="720">
 
-The free tier covers one custom list property, including every tag, note count, child-tag option and Bases filter. Pro adds multiple properties and a combined view of custom and core tags. Pro costs [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=tag-properties) or [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=tag-properties).
+The free tier covers one custom list property, including every tag, note count, child-tag option and Bases filter. Pro adds multiple properties and a combined view of custom and core tags. Pro costs [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=tag-properties) or [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring&metadata_source=tag-properties).
 
 ## Features
 
@@ -110,4 +110,4 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 
 Report bugs in this repository's issue tracker with your app version, property name and a small sample list that reproduces the problem. Remove private note content before sharing it. Include the generated expression if the problem concerns Bases.
 
-Find the other tools and support information at [NoteMods](https://notemods.com/). Source code is available under the MIT license. To build a standalone export, run `npm ci`, `npm run build`, `npm run lint` and `npm test`.
+Find free utilities at [NoteMods tools](https://notemods.com/tools/), grab the [NoteMods starter vault](https://notemods.com/starter-vault/), or browse other plugins and support information at [NoteMods](https://notemods.com/). Source code is available under the MIT license. To build a standalone export, run `npm ci`, `npm run build`, `npm run lint` and `npm test`.

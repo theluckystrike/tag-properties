@@ -29,8 +29,14 @@ export default class TagPropertiesPlugin extends Plugin {
 		const refresh = debounce(() => this.refresh(), 250, true);
 		this.registerEvent(this.app.metadataCache.on('changed', () => refresh()));
 		this.registerEvent(this.app.metadataCache.on('resolved', () => refresh()));
-		this.registerEvent(this.app.vault.on('rename', () => refresh()));
-		this.registerEvent(this.app.vault.on('delete', () => refresh()));
+		this.registerEvent(this.app.vault.on('rename', (file, oldPath) => {
+			if (oldPath === this.currentPath) this.currentPath = file.path;
+			refresh();
+		}));
+		this.registerEvent(this.app.vault.on('delete', (file) => {
+			if (file.path === this.currentPath) this.currentPath = '';
+			refresh();
+		}));
 		this.registerEvent(this.app.workspace.on('file-open', (file) => {
 			if (file?.extension === 'md') this.currentPath = file.path;
 			refresh();
@@ -43,7 +49,13 @@ export default class TagPropertiesPlugin extends Plugin {
 			this.refresh();
 		});
 	}
-	onunload(): void { this.stopped = true; bindPro(null); }
+	onunload(): void {
+		this.stopped = true;
+		this.indexed = null;
+		this.currentPath = '';
+		this.pro = null;
+		bindPro(null);
+	}
 	isPro(): boolean { return isPro(); }
 	properties(): string[] { return activeProperties(this.settings.properties, this.isPro()); }
 	includeCore(): boolean { return this.isPro() && this.settings.includeCore; }
@@ -54,6 +66,7 @@ export default class TagPropertiesPlugin extends Plugin {
 	currentNote(): NoteTags | null {
 		const active = this.app.workspace.getActiveFile();
 		if (active?.extension === 'md') this.currentPath = active.path;
+		if (!this.currentPath) return null;
 		const file = this.app.vault.getFileByPath(this.currentPath);
 		return file ? this.readNote(file) : null;
 	}
@@ -63,13 +76,16 @@ export default class TagPropertiesPlugin extends Plugin {
 	}
 	refresh(): void {
 		this.indexed = null;
+		if (this.stopped) return;
 		for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE)) if (leaf.view instanceof TagPropertiesView) leaf.view.render();
 	}
 	async openView(): Promise<void> {
+		if (this.stopped) return;
 		this.currentNote();
 		let leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE)[0];
 		if (!leaf) {
 			leaf = this.app.workspace.getRightLeaf(false) ?? this.app.workspace.getLeaf(true);
+			if (!leaf) return;
 			await leaf.setViewState({ type: VIEW_TYPE, active: true });
 		}
 		await this.app.workspace.revealLeaf(leaf);

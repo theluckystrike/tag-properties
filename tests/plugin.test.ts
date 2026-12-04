@@ -11,7 +11,7 @@ describe('saved settings', () => {
 		await plugin.loadSettings();
 		expect(plugin.settings).toEqual(DEFAULT_SETTINGS);
 	});
-	it.each([null, undefined, {}, { properties: 5, includeCore: 'yes' }])('repairs invalid saved data %j', (value) => {
+	it.each([null, undefined, [], 'corrupt', {}, { properties: 5, includeCore: 'yes' }])('repairs invalid saved data %j', (value) => {
 		expect(normalizeSettings(value as never)).toEqual(DEFAULT_SETTINGS);
 	});
 	it('keeps valid configuration', () => {

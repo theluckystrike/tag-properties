@@ -12,6 +12,7 @@ export class TagPropertiesView extends ItemView {
 	getDisplayText(): string { return 'Tag properties'; }
 	getIcon(): string { return 'tags'; }
 	onOpen(): Promise<void> { this.render(); return Promise.resolve(); }
+	onClose(): Promise<void> { this.contentEl.empty(); return Promise.resolve(); }
 	render(): void {
 		const root = this.contentEl;
 		root.empty();
@@ -41,7 +42,8 @@ export class TagPropertiesView extends ItemView {
 		const rows = this.host.index();
 		root.createEl('h3', { text: `All tags · ${rows.length}` });
 		const chips = root.createDiv({ cls: 'tag-properties-chips' });
-		for (const row of rows.filter((r) => r.tag.includes(this.query.toLowerCase().replace(/^#/, '')))) this.chip(chips, row.tag, row.paths.length);
+		const needle = this.query.trim().toLowerCase().replace(/^#/, '');
+		for (const row of rows.filter((r) => r.tag.includes(needle))) this.chip(chips, row.tag, row.paths.length);
 		if (!chips.childElementCount) root.createEl('p', { text: 'No matching tags. Use a YAML list of strings in your chosen property.' });
 		if (!this.selected) return;
 		root.createEl('h3', { text: `#${this.selected}` });
@@ -54,7 +56,7 @@ export class TagPropertiesView extends ItemView {
 		root.createEl('p', { text: `${paths.length} matching notes` });
 		const list = root.createEl('ul', { cls: 'tag-properties-notes' });
 		for (const path of paths) {
-			const link = list.createEl('li').createEl('a', { text: path.replace(/\.md$/, ''), href: '#', attr: { 'aria-label': `Open ${path}` } });
+			const link = list.createEl('li').createEl('a', { text: path.replace(/\.md$/i, ''), href: '#', attr: { 'aria-label': `Open ${path}` } });
 			link.addEventListener('click', (event) => {
 				event.preventDefault();
 				const file = this.app.vault.getFileByPath(path);

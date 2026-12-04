@@ -31,15 +31,20 @@ export interface TagRow { tag: string; paths: string[]; properties: string[] }
 
 export function noteTags(note: NoteTags, properties: string[], includeCore = false): Map<string, Set<string>> {
 	const result = new Map<string, Set<string>>();
+	if (!note || !Array.isArray(properties)) return result;
 	const add = (tag: string, property: string): void => {
 		if (!result.has(tag)) result.set(tag, new Set());
 		result.get(tag)?.add(property);
 	};
-	for (const property of properties) {
-		if (!Object.prototype.hasOwnProperty.call(note.frontmatter, property)) continue;
-		for (const tag of listTags(note.frontmatter[property])) add(tag, property);
+	const frontmatter = note.frontmatter && typeof note.frontmatter === 'object' ? note.frontmatter : null;
+	if (frontmatter) {
+		for (const property of properties) {
+			if (typeof property !== 'string' || !property) continue;
+			if (!Object.prototype.hasOwnProperty.call(frontmatter, property)) continue;
+			for (const tag of listTags(frontmatter[property])) add(tag, property);
+		}
 	}
-	if (includeCore) for (const raw of note.coreTags ?? []) {
+	if (includeCore && Array.isArray(note.coreTags)) for (const raw of note.coreTags) {
 		const tag = normalizeTag(raw);
 		if (tag) add(tag, 'tags');
 	}
@@ -47,12 +52,16 @@ export function noteTags(note: NoteTags, properties: string[], includeCore = fal
 }
 
 export function buildIndex(notes: NoteTags[], properties: string[], includeCore = false): TagRow[] {
+	if (!Array.isArray(notes) || !Array.isArray(properties)) return [];
 	const index = new Map<string, { paths: Set<string>; properties: Set<string> }>();
-	for (const note of notes) for (const [tag, sources] of noteTags(note, properties, includeCore)) {
-		if (!index.has(tag)) index.set(tag, { paths: new Set(), properties: new Set() });
-		const row = index.get(tag);
-		row?.paths.add(note.path);
-		for (const source of sources) row?.properties.add(source);
+	for (const note of notes) {
+		if (!note || typeof note.path !== 'string') continue;
+		for (const [tag, sources] of noteTags(note, properties, includeCore)) {
+			if (!index.has(tag)) index.set(tag, { paths: new Set(), properties: new Set() });
+			const row = index.get(tag);
+			row?.paths.add(note.path);
+			for (const source of sources) row?.properties.add(source);
+		}
 	}
 	return [...index].sort(([a], [b]) => a.localeCompare(b)).map(([tag, row]) => ({
 		tag, paths: [...row.paths].sort(), properties: [...row.properties].sort(),
@@ -60,7 +69,10 @@ export function buildIndex(notes: NoteTags[], properties: string[], includeCore 
 }
 
 export function matchingPaths(rows: TagRow[], selected: string, descendants = false): string[] {
-	return [...new Set(rows.filter((row) => row.tag === selected || (descendants && row.tag.startsWith(selected + '/'))).flatMap((row) => row.paths))].sort();
+	if (!Array.isArray(rows)) return [];
+	const normalized = normalizeTag(selected);
+	if (!normalized) return [];
+	return [...new Set(rows.filter((row) => row.tag === normalized || (descendants && row.tag.startsWith(normalized + '/'))).flatMap((row) => row.paths))].sort();
 }
 
 /** Native Bases expression. Match lists only, strip one hash, trim and fold case. */
@@ -70,7 +82,8 @@ export function basesFilter(properties: string[], tag: string, descendants = fal
 	const quoted = JSON.stringify(normalized);
 	const normalizedValue = 'value.trim().replace(/^#/, "").lower()';
 	const comparison = descendants ? `(${normalizedValue} == ${quoted} || ${normalizedValue}.startsWith(${JSON.stringify(normalized + '/')}))` : `${normalizedValue} == ${quoted}`;
-	const parts = properties.map((property) => {
+	const cleanProps = Array.isArray(properties) ? [...new Set(properties.filter((p): p is string => typeof p === 'string' && p.trim().length > 0))] : [];
+	const parts = cleanProps.map((property) => {
 		const ref = `note[${JSON.stringify(property)}]`;
 		return `if(${ref}.isType("list"), ${ref}.filter(if(value.isType("string"), ${comparison}, false)).length > 0, false)`;
 	});

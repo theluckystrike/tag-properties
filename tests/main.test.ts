@@ -36,4 +36,14 @@ describe('plugin data and lifecycle', () => {
   plugin.refresh();
   expect(getLeaves).toHaveBeenCalledWith('tag-properties-view');
  });
+ it('stops refreshing and clears cached state after onunload', () => {
+  const app = App.createConfigured__({ files: {} });
+  const plugin = new TagPropertiesPlugin(app as never, manifest as never);
+  const getLeaves = vi.fn(() => []);
+  app.workspace.getLeavesOfType = getLeaves as never;
+  plugin.onunload();
+  plugin.refresh();
+  expect(getLeaves).not.toHaveBeenCalled();
+  expect(plugin.currentNote()).toBeNull();
+ });
 });

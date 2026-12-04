@@ -9,7 +9,8 @@ import { helloSettingItems } from './hello/settings';
 export interface TagPropertiesSettings { properties: string; includeCore: boolean }
 export const DEFAULT_SETTINGS: TagPropertiesSettings = { properties: 'topics', includeCore: false };
 export function normalizeSettings(saved: Partial<TagPropertiesSettings> | null | undefined): TagPropertiesSettings {
-	return { properties: typeof saved?.properties === 'string' ? saved.properties : 'topics', includeCore: saved?.includeCore === true };
+	const data = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+	return { properties: typeof data.properties === 'string' ? data.properties : 'topics', includeCore: data.includeCore === true };
 }
 export class TagPropertiesSettingTab extends PluginSettingTab {
 	constructor(app: App, private readonly host: TagPropertiesPlugin) { super(app, host); }
@@ -23,7 +24,7 @@ export class TagPropertiesSettingTab extends PluginSettingTab {
 			{ name: 'Tag properties', desc: 'Comma-separated list property names. Free uses the first name. Pro uses all names. The core tags property is separate.', control: { type: 'text', key: 'properties', defaultValue: 'topics' } },
 			{ name: 'Include core tags', desc: 'Pro combines core and custom tags in this plugin’s view. The core tag pane is unchanged.', control: { type: 'toggle', key: 'includeCore', defaultValue: false } },
 			...(!this.host.isPro() ? [{ name: 'Pro offer', render: (setting) => {
-				setting.descEl.createEl('a', { text: '$15 one time or $5 a month', href: sponsorUrl({ ...SPONSORS, source: 'tag-properties' }) });
+				setting.descEl.createEl('a', { text: '$29 once or $9 a month', href: sponsorUrl({ ...SPONSORS, source: 'tag-properties' }) });
 			} } satisfies SettingDefinitionItem] : []),
 			{ name: 'Pro catalog value', visible: () => !this.host.pro || proNoticeKind(this.host.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'tag-properties', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.host.pro ? sponsorsSettingItems(this.host.pro, PRO_UI) : []),
 		];
