@@ -111,3 +111,22 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 Report bugs in this repository's issue tracker with your app version, property name and a small sample list that reproduces the problem. Remove private note content before sharing it. Include the generated expression if the problem concerns Bases.
 
 Find free utilities at [NoteMods tools](https://notemods.com/tools/), grab the [NoteMods starter vault](https://notemods.com/starter-vault/), or browse other plugins and support information at [NoteMods](https://notemods.com/). Source code is available under the MIT license. To build a standalone export, run `npm ci`, `npm run build`, `npm run lint` and `npm test`.
+
+## Thirty-second quickstart
+
+1. Open Obsidian Settings, select Community plugins, and enable Tag Properties.
+2. Open the Tag Properties settings tab to review default vault options.
+3. Run the main command from the Obsidian command palette to test it on any note.
+
+## Free and Pro comparison
+
+| Feature | Free | NoteMods Pro ($29 once or $9 monthly) |
+| --- | --- | --- |
+| Core plugin workflow | Included | Included |
+| Saved presets and Pro options | Limited | Included across all 278+ NoteMods plugins |
+| Activation method | None needed | Instant GitHub sign-in with no license keys |
+| Obsidian Starter Vaults | [35 free Starter Vaults](https://notemods.com/starter-vault/) | [35 free Starter Vaults](https://notemods.com/starter-vault/) |
+
+- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565)
+- [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
+- [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
